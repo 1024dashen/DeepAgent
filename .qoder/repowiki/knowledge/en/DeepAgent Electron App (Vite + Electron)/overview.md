@@ -1,0 +1,1 @@
+Top-level Vite workspace that builds the Vue renderer and Electron main/preload bundles into dist-electron, wired together via vite-plugin-electron.

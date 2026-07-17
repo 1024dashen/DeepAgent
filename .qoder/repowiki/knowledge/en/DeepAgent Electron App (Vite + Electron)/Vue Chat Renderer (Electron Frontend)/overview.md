@@ -1,0 +1,1 @@
+Single Vue component that renders the DeepAgent chat UI and relays user messages to the Electron main process via a preload-injected IPC bridge.

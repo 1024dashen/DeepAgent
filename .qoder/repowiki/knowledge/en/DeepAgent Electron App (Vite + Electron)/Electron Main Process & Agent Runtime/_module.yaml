@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: electron_main_process
+title: Electron Main Process & Agent Runtime
+scope:
+    - electron/
+source_files: []
+depends_on: []
+related_to:
+    - path: renderer_app

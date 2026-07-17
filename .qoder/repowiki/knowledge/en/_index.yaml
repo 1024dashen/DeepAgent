@@ -1,0 +1,44 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en-US
+branch: Q0DeR-MaG1C-BrAnCh-Fo2-NoN-GiT-Or-No-C0MmIt
+nodes_managed: true
+exported_at: "2026-07-16T10:20:36Z"
+modules:
+    "":
+        dir_name: DeepAgent Electron App (Vite + Electron)
+        title: DeepAgent Electron App (Vite + Electron)
+        scope:
+            - index.html
+            - package.json
+            - tsconfig.json
+            - tsconfig.node.json
+            - vite.config.ts
+            - dist-electron/
+            - package-lock.json
+        source_files: []
+        children:
+            - electron_main_process
+            - renderer_app
+        depends_on: []
+        related_to: []
+    electron_main_process:
+        dir_name: Electron Main Process & Agent Runtime
+        title: Electron Main Process & Agent Runtime
+        scope:
+            - electron/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: renderer_app
+    renderer_app:
+        dir_name: Vue Chat Renderer (Electron Frontend)
+        title: Vue Chat Renderer (Electron Frontend)
+        scope:
+            - src/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: electron_main_process

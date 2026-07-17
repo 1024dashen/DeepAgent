@@ -1,0 +1,3 @@
+- Cross-process event shapes are defined once in the Electron side (`electron/agent/types.AgentEvent`) and referenced from the renderer's `env.d.ts` so both sides share a single contract.
+- UI state mutations go through a small helper (`addMessage`) that assigns an incrementing `nextId`, pushes into the ref, and triggers `scrollToBottom()`, keeping list updates uniform.
+- Incoming IPC events are dispatched via a `switch(event.type)` block with string literal cases, each branch producing a `DisplayMessage` variant rather than branching on role.

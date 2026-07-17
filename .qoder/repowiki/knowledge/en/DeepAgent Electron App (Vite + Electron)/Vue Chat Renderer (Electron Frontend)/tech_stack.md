@@ -1,0 +1,1 @@
+Vue 3 with `<script setup lang="ts">` + Vite client types; Electron preload bridge accessed through `window.electronAPI` rather than `ipcRenderer` directly.

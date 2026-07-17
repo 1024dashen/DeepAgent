@@ -1,0 +1,1 @@
+`npm run dev` runs Vite in watch mode — it concurrently compiles the Vue renderer, the Electron main process, and the preload script, auto-reloading the renderer when preload changes. `npm run build` produces the final `dist-electron/` bundle ready for distribution.

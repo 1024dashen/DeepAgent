@@ -1,0 +1,1 @@
+Electron main process that hosts the LLM-driven Agent loop, exposes a minimal IPC bridge to the Vue renderer, and orchestrates tool execution for multi-turn conversations.

@@ -1,0 +1,14 @@
+schema_version: 1
+module_path: ""
+title: DeepAgent Electron App (Vite + Electron)
+scope:
+    - index.html
+    - package.json
+    - tsconfig.json
+    - tsconfig.node.json
+    - vite.config.ts
+    - dist-electron/
+    - package-lock.json
+source_files: []
+depends_on: []
+related_to: []

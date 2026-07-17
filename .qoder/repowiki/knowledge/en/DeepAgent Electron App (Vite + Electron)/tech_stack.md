@@ -1,0 +1,1 @@
+Vite 5 with `vite-plugin-electron` + `vite-plugin-electron-renderer` as the build pipeline; Vue 3 for the renderer; Electron 33 as the runtime; TypeScript with `bundler` module resolution shared across both sides via project references.

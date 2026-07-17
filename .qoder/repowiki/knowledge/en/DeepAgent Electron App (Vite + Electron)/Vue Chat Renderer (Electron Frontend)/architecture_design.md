@@ -1,0 +1,6 @@
+The module is a flat three-file entry point for the renderer process:
+- `main.ts` bootstraps the app with `createApp(App).mount('#app')`, the only Vite/ESM entry.
+- `App.vue` is the sole component, holding all state (`messages`, `inputText`, `isRunning`) and logic in a `<script setup>` block. It owns the message lifecycle: `send()` pushes a user bubble, sets `isRunning`, then calls `window.electronAPI.send(text)`. An `onMounted` listener dispatches incoming events from the main process into typed cases (`thinking`, `text`, `tool-call`, `tool-result`, `error`, `done`), each appending a `DisplayMessage` and auto-scrolling.
+- `env.d.ts` augments TypeScript so `.vue` imports resolve and declares the `ElectronAPI` surface on `window`, whose `onEvent` callback type reuses `AgentEvent` from `../electron/agent/types` — the one cross-process contract between renderer and main.
+
+There are no sub-packages or routing; dependency direction is strictly outward to `electron/agent/types` and inward to nothing else. All styling is scoped inside the single `<style>` block of `App.vue`.
