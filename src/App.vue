@@ -31,6 +31,9 @@ const apiKey = ref("");
 const baseUrl = ref("");
 const model = ref("");
 
+// 工具列表
+const toolList = ref<{ name: string; description: string }[]>([]);
+
 let nextId = 1;
 
 function addMessage(msg: Omit<ChatMessage, "id">) {
@@ -74,6 +77,17 @@ function saveConfig() {
   showSettings.value = false;
 }
 
+// ---- 工具管理 ----
+
+async function refreshTools() {
+  toolList.value = await window.electronAPI.listTools();
+}
+
+async function uploadTool() {
+  await window.electronAPI.uploadTool();
+  await refreshTools();
+}
+
 // ---- 事件监听 ----
 
 onMounted(async () => {
@@ -83,6 +97,9 @@ onMounted(async () => {
     baseUrl.value = config.baseUrl || "";
     model.value = config.model || "";
   }
+
+  // 加载工具列表
+  await refreshTools();
 
   window.electronAPI.onEvent((event) => {
     switch (event.type) {
@@ -154,6 +171,19 @@ onMounted(async () => {
           <input v-model="model" placeholder="gpt-4o" class="input" />
         </div>
         <button class="save-btn" @click="saveConfig">保存</button>
+
+        <!-- 工具管理 -->
+        <div class="tools-section">
+          <div class="tools-header">
+            <span class="tools-title">已加载工具 ({{ toolList.length }})</span>
+            <button class="upload-btn" @click="uploadTool">+ 上传工具</button>
+          </div>
+          <div v-for="tool in toolList" :key="tool.name" class="tool-item">
+            <span class="tool-name">{{ tool.name }}</span>
+            <span class="tool-desc">{{ tool.description }}</span>
+          </div>
+          <div v-if="toolList.length === 0" class="tool-empty">暂无工具</div>
+        </div>
       </div>
     </transition>
 
@@ -340,7 +370,7 @@ body {
 .slide-enter-to,
 .slide-leave-from {
   opacity: 1;
-  max-height: 200px;
+  max-height: 400px;
 }
 
 /* ---- Chat ---- */
@@ -494,5 +524,65 @@ body {
 .chat::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 2px;
+}
+
+/* ---- Tools Section ---- */
+.tools-section {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.tools-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.tools-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #71717a;
+}
+.upload-btn {
+  padding: 4px 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: transparent;
+  color: #a78bfa;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.upload-btn:hover {
+  background: rgba(124, 58, 237, 0.1);
+  border-color: #7c3aed;
+}
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.tool-item:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+.tool-name {
+  color: #a78bfa;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.tool-desc {
+  color: #71717a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-empty {
+  font-size: 12px;
+  color: #52525b;
+  text-align: center;
+  padding: 8px;
 }
 </style>

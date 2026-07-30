@@ -24,7 +24,7 @@
 
 import type { Message, Tool, AgentEvent, LLMConfig } from './types'
 import { callLLM } from './llm'
-import { getToolByName } from './tools'
+import { getToolByName } from './tool-loader'
 
 /** 最大循环次数（安全限制） */
 const MAX_ITERATIONS = 10

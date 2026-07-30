@@ -15,11 +15,11 @@
  *  └─────────────┘            └─────────────┘
  */
 
-import { app, BrowserWindow, ipcMain } from 'electron'
-import { join } from 'path'
-import { readFileSync, writeFileSync, existsSync } from 'fs'
+import { app, BrowserWindow, ipcMain, dialog } from 'electron'
+import { join, basename } from 'path'
+import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'fs'
 import { runAgent } from './agent/agent'
-import { tools } from './agent/tools'
+import { loadTools, getToolByName, getTools, getToolsDir } from './agent/tool-loader'
 import type { Message, AgentEvent, LLMConfig } from './agent/types'
 
 /** 对话历史（在主进程中维护，跨多轮对话保持上下文） */
@@ -78,6 +78,9 @@ app.whenReady().then(() => {
   // 启动时加载已保存的配置
   llmConfig = loadConfig()
 
+  // 启动时扫描并加载工具（内置 + 用户自定义）
+  loadTools()
+
   const win = createWindow()
 
   // ---- IPC 处理：更新 LLM 配置 ----
@@ -91,6 +94,31 @@ app.whenReady().then(() => {
     return llmConfig
   })
 
+  // ---- IPC 处理：上传工具文件 ----
+  ipcMain.handle('tool:upload', async () => {
+    // 打开文件选择对话框，只允许选择 .js 文件
+    const result = await dialog.showOpenDialog(win, {
+      title: '选择工具文件',
+      filters: [{ name: 'JavaScript', extensions: ['js'] }],
+      properties: ['openFile', 'multiSelections'],
+    })
+    if (result.canceled || result.filePaths.length === 0) return []
+
+    const toolsDir = getToolsDir()
+    // 将选中的文件复制到 tools 目录
+    for (const src of result.filePaths) {
+      copyFileSync(src, join(toolsDir, basename(src)))
+    }
+    // 重新加载所有工具（不重启应用）
+    loadTools()
+    return getTools().map((t) => t.name)
+  })
+
+  // ---- IPC 处理：获取已加载的工具列表 ----
+  ipcMain.handle('tool:list', () => {
+    return getTools().map((t) => ({ name: t.name, description: t.description }))
+  })
+
   // ---- IPC 处理：用户发送消息 ----
   ipcMain.on('agent:send', async (_event, userMessage: string) => {
     /**
@@ -102,11 +130,14 @@ app.whenReady().then(() => {
     }
 
     try {
+      // 每次发消息前重新加载工具（用户可能新增/修改了工具文件）
+      loadTools()
+
       // 运行 Agent 循环，返回更新后的完整对话历史
       conversationHistory = await runAgent(
         userMessage,
         conversationHistory,
-        tools,
+        getTools(),
         llmConfig,
         onEvent,
       )

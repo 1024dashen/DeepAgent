@@ -53,4 +53,21 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getConfig: (): Promise<{ apiKey: string; baseUrl?: string; model?: string }> => {
     return ipcRenderer.invoke('config:get')
   },
+
+  /**
+   * 上传工具文件（打开文件选择对话框，选择 .js 文件）
+   * 文件会被复制到 tools/ 目录并自动加载，无需重启
+   * IPC channel: 'tool:upload'
+   */
+  uploadTool: (): Promise<string[]> => {
+    return ipcRenderer.invoke('tool:upload')
+  },
+
+  /**
+   * 获取已加载的工具列表
+   * IPC channel: 'tool:list'
+   */
+  listTools: (): Promise<{ name: string; description: string }[]> => {
+    return ipcRenderer.invoke('tool:list')
+  },
 })

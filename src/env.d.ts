@@ -25,6 +25,10 @@ interface ElectronAPI {
   setConfig: (config: LLMConfig) => void
   /** 获取当前 LLM 配置 */
   getConfig: () => Promise<LLMConfig>
+  /** 上传工具 JS 文件（打开文件选择对话框） */
+  uploadTool: () => Promise<string[]>
+  /** 获取已加载的工具列表 */
+  listTools: () => Promise<{ name: string; description: string }[]>
 }
 
 declare global {
